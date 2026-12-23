@@ -144,6 +144,9 @@ Rules:
 - A record's digest, used by the next record's `prev`, is `sha256:` + hex of
   its canonical line.
 - `inputs` and `outputs` MUST be digests, not content (§7).
+- A record MAY carry an `ext` object with producer-specific fields (for
+  example the producer's own log sequence and hash). Verifiers MUST ignore
+  it; it is covered by the record's digest.
 
 ## 5. Checkpoints and the hybrid signature
 

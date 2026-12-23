@@ -26,6 +26,9 @@ type Action struct {
 	Action      ActionBody  `json:"action"`
 	Environment Environment `json:"environment"`
 	Decision    Decision    `json:"decision"`
+	// Ext carries producer-specific fields (SPEC §4). Verifiers ignore it;
+	// it is covered by the record's digest like everything else.
+	Ext map[string]any `json:"ext,omitempty"`
 }
 
 type Recorder struct {
