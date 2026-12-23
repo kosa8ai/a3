@@ -122,7 +122,9 @@ func untar(path string) (string, func(), error) {
 			cleanup()
 			return "", nil, err
 		}
-		if h.Typeflag == tar.TypeDir {
+		// Directories, and the AppleDouble "._" files macOS tar adds for
+		// extended attributes, are not part of the bundle.
+		if h.Typeflag == tar.TypeDir || strings.HasPrefix(filepath.Base(h.Name), "._") {
 			continue
 		}
 		if h.Typeflag != tar.TypeReg && h.Typeflag != tar.TypeRegA {
