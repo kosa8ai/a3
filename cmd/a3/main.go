@@ -2,20 +2,28 @@
 
 // Command a3 verifies A3 bundles offline.
 //
-//	a3 verify [--pin KEYID] [--json] BUNDLE_DIR
+//	a3 verify [--pin KEYID] [--json] BUNDLE_DIR|BUNDLE.tar
 //	a3 vectors OUT_DIR      regenerate the conformance vectors
 package main
 
 import (
+	"archive/tar"
 	"encoding/json"
+	"errors"
 	"flag"
 	"fmt"
+	"io"
 	"os"
+	"path/filepath"
+	"strings"
 
 	a3 "github.com/kosa8ai/a3"
 )
 
+var exit int
+
 func main() {
+	defer func() { os.Exit(exit) }()
 	if len(os.Args) < 2 {
 		usage()
 	}
@@ -28,7 +36,17 @@ func main() {
 		if fs.NArg() != 1 {
 			usage()
 		}
-		r := a3.VerifyBundle(fs.Arg(0), a3.Options{PinSigner: *pin})
+		dir := fs.Arg(0)
+		if strings.HasSuffix(dir, ".tar") {
+			d, cleanup, err := untar(dir)
+			if err != nil {
+				fmt.Fprintln(os.Stderr, "a3:", err)
+				os.Exit(1)
+			}
+			defer cleanup()
+			dir = d
+		}
+		r := a3.VerifyBundle(dir, a3.Options{PinSigner: *pin})
 		if *asJSON {
 			b, _ := json.MarshalIndent(r, "", "  ")
 			fmt.Println(string(b))
@@ -36,7 +54,7 @@ func main() {
 			print(r)
 		}
 		if !r.Valid {
-			os.Exit(1)
+			exit = 1
 		}
 	case "vectors":
 		if len(os.Args) != 3 {
@@ -78,4 +96,71 @@ func print(r *a3.Report) {
 func usage() {
 	fmt.Fprintln(os.Stderr, "usage: a3 verify [--pin KEYID] [--json] BUNDLE_DIR | a3 vectors OUT_DIR")
 	os.Exit(2)
+}
+
+// untar extracts a bundle tar (one top-level directory, regular files only)
+// into a temporary directory and returns the bundle's path in it.
+func untar(path string) (string, func(), error) {
+	f, err := os.Open(path)
+	if err != nil {
+		return "", nil, err
+	}
+	defer f.Close()
+	tmp, err := os.MkdirTemp("", "a3-")
+	if err != nil {
+		return "", nil, err
+	}
+	cleanup := func() { os.RemoveAll(tmp) }
+	top := ""
+	tr := tar.NewReader(f)
+	for {
+		h, err := tr.Next()
+		if errors.Is(err, io.EOF) {
+			break
+		}
+		if err != nil {
+			cleanup()
+			return "", nil, err
+		}
+		if h.Typeflag == tar.TypeDir {
+			continue
+		}
+		if h.Typeflag != tar.TypeReg && h.Typeflag != tar.TypeRegA {
+			cleanup()
+			return "", nil, fmt.Errorf("%s: only regular files belong in a bundle tar", h.Name)
+		}
+		name := filepath.Clean(filepath.FromSlash(h.Name))
+		if filepath.IsAbs(name) || name == ".." || strings.HasPrefix(name, ".."+string(filepath.Separator)) {
+			cleanup()
+			return "", nil, fmt.Errorf("%s: path leaves the bundle", h.Name)
+		}
+		first := strings.SplitN(filepath.ToSlash(name), "/", 2)[0]
+		if top == "" {
+			top = first
+		} else if first != top {
+			cleanup()
+			return "", nil, fmt.Errorf("the tar holds more than one top-level directory")
+		}
+		dst := filepath.Join(tmp, name)
+		if err := os.MkdirAll(filepath.Dir(dst), 0o755); err != nil {
+			cleanup()
+			return "", nil, err
+		}
+		out, err := os.Create(dst)
+		if err != nil {
+			cleanup()
+			return "", nil, err
+		}
+		if _, err := io.Copy(out, io.LimitReader(tr, 1<<30)); err != nil {
+			out.Close()
+			cleanup()
+			return "", nil, err
+		}
+		out.Close()
+	}
+	if top == "" {
+		cleanup()
+		return "", nil, fmt.Errorf("the tar is empty")
+	}
+	return filepath.Join(tmp, top), cleanup, nil
 }

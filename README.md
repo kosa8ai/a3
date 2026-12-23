@@ -19,7 +19,7 @@ deprecation of classical signatures.
 
 ```sh
 go install github.com/kosa8ai/a3/cmd/a3@latest
-a3 verify path/to/bundle          # or --json for the full report
+a3 verify path/to/bundle          # a directory or a .tar; --json for the full report
 ```
 
 ```

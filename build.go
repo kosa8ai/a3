@@ -47,17 +47,17 @@ func (c *Chain) Head() (int64, string) { return c.next - 1, c.prev }
 
 // BundleWriter writes a bundle directory.
 type BundleWriter struct {
-	Dir       string
-	Signer    *Signer   // bundle-signer
-	Recorder  *Signer   // signs checkpoints
-	Keys      []PublicKey
-	Chain     *Chain
-	Approvals []*Envelope
-	Policies  []*Envelope
-	Missing   []Missing
-	Scope     map[string]any
-	ID        string
-	Created   string
+	Dir             string
+	Signer          *Signer // bundle-signer
+	Recorder        *Signer // signs checkpoints
+	Keys            []PublicKey
+	Chain           *Chain
+	Approvals       []*Envelope
+	Policies        []*Envelope
+	Missing         []Missing
+	Scope           map[string]any
+	ID              string
+	Created         string
 	CheckpointEvery int
 }
 

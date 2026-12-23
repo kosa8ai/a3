@@ -61,8 +61,8 @@ func TestVectorsReproducible(t *testing.T) {
 
 func TestCanonical(t *testing.T) {
 	for in, want := range map[string]string{
-		`{"b":1,"a":"x"}`:            `{"a":"x","b":1}`,
-		`{"s":"<&>\u2028é\n"}`:        "{\"s\":\"<&>\u2028é\\n\"}",
+		`{"b":1,"a":"x"}`:                `{"a":"x","b":1}`,
+		`{"s":"<&>\u2028é\n"}`:           "{\"s\":\"<&>\u2028é\\n\"}",
 		`[true,null,{"\u20ac":1,"$":2}]`: `[true,null,{"$":2,"€":1}]`,
 	} {
 		got, err := Canonical([]byte(in))
