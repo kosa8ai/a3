@@ -1,0 +1,7 @@
+The A3 specification text (SPEC.md) is licensed under the Creative Commons
+Attribution 4.0 International licence (CC BY 4.0):
+https://creativecommons.org/licenses/by/4.0/legalcode
+
+The code in this repository (the reference verifier, its tests and the
+vector generator) is licensed under the Apache License 2.0, in LICENSE.
+The test vectors under vectors/ are dedicated to the public domain (CC0 1.0).

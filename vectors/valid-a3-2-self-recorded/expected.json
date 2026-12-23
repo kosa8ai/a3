@@ -1,0 +1,5 @@
+{
+  "valid": true,
+  "level": "A3-2",
+  "description": "Same, but written by the agent's own process: chained and checkpointed, not level 3."
+}

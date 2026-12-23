@@ -1,0 +1,5 @@
+{
+  "valid": false,
+  "failure_contains": "not declared absent",
+  "description": "An approval the chain names is missing and the producer did not declare it."
+}

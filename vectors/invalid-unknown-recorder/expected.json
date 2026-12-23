@@ -1,0 +1,5 @@
+{
+  "valid": false,
+  "failure_contains": "no valid checkpoint",
+  "description": "Checkpoints are signed by a key the bundle does not list."
+}

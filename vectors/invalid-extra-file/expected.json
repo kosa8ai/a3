@@ -1,0 +1,5 @@
+{
+  "valid": false,
+  "failure_contains": "not listed",
+  "description": "A file was added after signing."
+}

@@ -1,0 +1,5 @@
+{
+  "valid": false,
+  "failure_contains": "approves action",
+  "description": "The approval is for a 120 payout; the record is a 1,200 payout."
+}

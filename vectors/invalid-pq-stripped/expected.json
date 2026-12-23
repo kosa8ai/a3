@@ -1,0 +1,5 @@
+{
+  "valid": false,
+  "failure_contains": "ML-DSA-65",
+  "description": "The post-quantum signature was removed; the Ed25519 one alone must not pass."
+}

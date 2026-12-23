@@ -1,0 +1,5 @@
+{
+  "valid": false,
+  "failure_contains": "Ed25519",
+  "description": "The classical signature was removed; the hybrid rule needs both."
+}

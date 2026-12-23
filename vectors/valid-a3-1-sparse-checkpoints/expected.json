@@ -1,0 +1,5 @@
+{
+  "valid": true,
+  "level": "A3-1",
+  "description": "1,001 records under one checkpoint: signed and chained, but over the 1,000-record checkpoint interval."
+}

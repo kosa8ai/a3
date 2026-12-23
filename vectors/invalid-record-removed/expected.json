@@ -1,0 +1,5 @@
+{
+  "valid": false,
+  "failure_contains": "missing or out of order",
+  "description": "The held payout was deleted from the chain before signing the bundle."
+}
